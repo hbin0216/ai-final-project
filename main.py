@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+from math import isfinite
 
 import config
 
@@ -37,7 +38,20 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            수치 = 원값.strip()
+            if 수치.endswith(("분", "시간")):
+                if 설정["단위"] not in ("분", "시간"):
+                    raise ValueError
+                    입력단위 = "분" if 수치.endswith("분") else "시간"
+                    값 = float(수치[:-1] if 입력단위 == "분" else 수치[:-2])
+                    if 입력단위 != 설정["단위"]:
+                        값 *= 60 if 입력단위 == "시간" else 1 / 60
+            else:
+                값 = float(수치)
+            if not isfinite(값):
+                raise ValueError
+            if 값.is_integer():
+                값 = int(값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
